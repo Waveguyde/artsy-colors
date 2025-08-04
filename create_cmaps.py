@@ -4,7 +4,7 @@ from matplotlib.colors import ListedColormap
 from sklearn.decomposition import PCA
 from sklearn.cluster import KMeans
 
-def jpg2cmap(image_path,levels,allow_discontinuities=None,discrete_colors=False):
+def jpg2cmap(image_path,levels,cmap=True,allow_discontinuities=None,discrete_colors=False):
     
     # Open the image
     img       = Image.open(image_path)
@@ -58,7 +58,8 @@ def jpg2cmap(image_path,levels,allow_discontinuities=None,discrete_colors=False)
             color_vector    = np.dot(PC_color_vector.T, pca.components_)
         
             # Filter values smaller than 0 and larger than 255
-        valid = np.where((color_vector[:,0]>=0) & (color_vector[:,1]>=0) & (color_vector[:,2]>=0) & (color_vector[:,0]<=255) & (color_vector[:,1]<=255) & (color_vector[:,2]<=255))
+        valid = np.where((color_vector[:,0]>=0) & (color_vector[:,1]>=0) & (color_vector[:,2]>=0) & 
+                         (color_vector[:,0]<=255) & (color_vector[:,1]<=255) & (color_vector[:,2]<=255))
         norm  = np.squeeze(color_vector[valid,:])
 
     if discrete_colors == True:
@@ -74,8 +75,8 @@ def jpg2cmap(image_path,levels,allow_discontinuities=None,discrete_colors=False)
     
     
     norm /= 255
-    
-    # Create colormap
-    custom_cmap = ListedColormap(norm)
-    
-    return custom_cmap
+
+    if cmap == True:
+        return ListedColormap(norm)
+    if cmap == False:
+        return norm
